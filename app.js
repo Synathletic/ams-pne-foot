@@ -186,22 +186,13 @@ function zoneAttente(profil) {
 function blocAvertissement() {
   const b = el("div", { class: "texte-long", tabindex: "0", role: "region", "aria-label": "Avertissement de santé" });
   b.innerHTML = `
-    <h3>1. À quoi sert cet outil</h3>
-    <p>L'application AMS Sélection U23 &amp; Programme National Élite Football (Bénin) est un outil de <strong>suivi de l'entraînement</strong> : il t'aide, ainsi que ton staff, à suivre ta charge de travail, ta récupération et ton état de forme.</p>
-    <p>Ce n'est <strong>pas un dispositif médical</strong>. Il ne pose <strong>aucun diagnostic</strong> et ne remplace ni un médecin, ni un kinésithérapeute, ni un professionnel de santé. Les indicateurs et codes couleur sont des repères pour en discuter, ils ne prédisent pas une blessure.</p>
-    <h3>2. Ta santé passe avant l'application</h3>
-    <p>En cas de douleur persistante ou inhabituelle, de malaise, de vertige, de douleur thoracique ou d'essoufflement anormal : <strong>arrête l'effort et consulte un professionnel de santé</strong>. En cas d'urgence, appelle les secours de ton pays. Une couleur verte ne signifie pas « aucun risque » ; une couleur rouge ne signifie pas « blessure certaine ».</p>
-    <h3>3. Tes données sont sensibles</h3>
-    <p>L'application collecte des données de santé et de forme : sommeil, énergie, douleurs, stress, humeur, séances, tests physiques (saut CMJ, sprint 30 m, fréquence cardiaque de repos et variabilité cardiaque HRV) et, uniquement si tu le souhaites, ton cycle menstruel.</p>
-    <table>
-      <tr><th>Donnée</th><th>Toi</th><th>Staff</th></tr>
-      <tr><td>Bien-être, séances, matchs, tests</td><td>Oui</td><td>Oui (staff technique et médical du programme)</td></tr>
-      <tr><td>Cycle menstruel</td><td>Oui</td><td><strong>Non par défaut</strong>. Visible seulement si tu actives le partage (retirable à tout moment)</td></tr>
-    </table>
-    <p>Tes données ne sont ni vendues, ni utilisées pour de la publicité, ni transmises à des tiers (club, fédération, employeur, sponsor) sans ton accord explicite. Elles sont hébergées chez un prestataire technique (Supabase) dont les serveurs peuvent se trouver hors de ton pays : cela peut constituer un transfert international de données.</p>
-    <h3>4. Tes choix et tes droits</h3>
-    <p>Participer est un choix libre, refuser n'entraîne aucune sanction. Tu peux ne pas répondre à la question sur le cycle. Tu peux retirer ton consentement et demander l'accès, la correction, l'export ou la suppression de tes données à tout moment auprès du staff du programme ou de son concepteur, Alexandre GERBER. Pour un joueur de moins de 18 ans, l'accord écrit d'un parent ou tuteur légal est nécessaire.</p>
-    <p class="petit">Ce texte est un modèle de bonne pratique, pas un avis juridique : il doit être validé par un professionnel du droit.</p>`;
+    <ul>
+      <li><strong>À quoi ça sert :</strong> suivre ta charge, ta récupération et ta forme. Ce n'est <strong>pas un outil médical</strong> : aucun diagnostic, il ne remplace pas le médecin. En cas de douleur ou de malaise, arrête l'effort et consulte un professionnel de santé.</li>
+      <li><strong>Données collectées :</strong> sommeil, énergie, douleurs, stress, humeur, séances, tests physiques et, seulement si tu le souhaites, ton cycle menstruel.</li>
+      <li><strong>Qui les voit :</strong> toi et le staff technique et médical du programme. Ton cycle n'est visible du staff que si tu actives le partage (retirable à tout moment).</li>
+      <li><strong>Protection :</strong> tes données ne sont ni vendues ni transmises à des tiers sans ton accord. Elles sont hébergées chez Supabase, dont les serveurs peuvent être hors du Bénin.</li>
+      <li><strong>Tes droits :</strong> participer est libre et sans sanction. Tu peux retirer ton accord et demander l'accès, la correction ou la suppression de tes données auprès du staff ou d'Alexandre GERBER. Si tu es mineur, l'accord écrit d'un parent ou tuteur est nécessaire.</li>
+    </ul>`;
   return b;
 }
 
@@ -268,7 +259,7 @@ function ecranAuth(modeInitial = "connexion") {
     el("h1", { text: "Bienvenue" }),
     el("p", { class: "petit", text: "Suivi de forme et de charge d'entraînement des joueurs du Programme National Élite et de la Sélection nationale U23 de football." }),
     onglets, formZone);
-  racine.append(carte, signature());
+  racine.append(carte, el("section", { class: "carte pourquoi" }, pourquoiBloc()), signature());
   dessiner();
 }
 
@@ -322,7 +313,7 @@ function ecranConsentement(profil) {
 
   form.append(
     el("h1", { text: "Avant de commencer" }),
-    el("p", { text: "Lis cet avertissement : il explique quelles données sont collectées et qui les voit." }),
+    el("p", { text: "Lis ce résumé : quelles données, qui les voit, tes droits." }),
     blocAvertissement(),
     el("label", { for: "nomprofil", text: "Nom et prénom" }), champNom,
     ...(profil.role === "staff" ? [] : [
@@ -330,7 +321,7 @@ function ecranConsentement(profil) {
       el("label", { for: "poste", text: "Poste principal" }), selPoste
     ]),
     el("label", { for: "sexe", text: "Sexe (sert uniquement à afficher la question sur le cycle)" }), selSexe,
-    el("div", { class: "ligne-case" }, [caseOk, el("label", { for: "ok", text: "J'ai lu et j'accepte : mes données de bien-être, de séances et de tests sont enregistrées et consultables par le staff technique et médical du programme, qui peut aussi saisir pour moi des résultats de tests. Mon cycle menstruel n'est visible du staff que si j'active moi-même le partage. Cet outil ne remplace pas un avis médical." })]),
+    el("div", { class: "ligne-case" }, [caseOk, el("label", { for: "ok", text: "J'ai lu et j'accepte que mes données de suivi soient enregistrées et consultables par le staff du programme (cycle menstruel : seulement si je l'active)." })]),
     bouton
   );
   form.addEventListener("submit", async (ev) => {
@@ -363,15 +354,12 @@ function ecranConsentement(profil) {
   racine.append(form, signature());
 }
 
-/* ---------- Écran : pourquoi cette application ---------- */
-function ecranPourquoi(retour) {
-  racine.replaceChildren();
+/* Contenu « pourquoi cette application » (écran dédié et page de connexion) */
+function pourquoiBloc() {
   const p = (t) => el("p", { text: t });
   const h = (t) => el("h2", { text: t });
   const ul = (items) => el("ul", {}, items.map((t) => el("li", { text: t })));
-  racine.append(Object.assign(enTete("Pourquoi cette application ?", retour), { className: "barre-titre centre" }), el("section", { class: "carte pourquoi" }, [
-    el("div", { class: "guepard" }, [el("img", { src: "logo-connexion.png", class: "guepard-logo", alt: "Logo Athlete Monitoring System : guépard et ballon" })]),
-    el("h1", { text: "Bienvenue sur ton Athlete Monitoring System" }),
+  return [
     el("p", { class: "accroche", text: "Prends soin de ton corps : c'est ton premier outil de performance." }),
     p("Tu fais partie du Programme National Élite ou de la Sélection nationale U23. Cette application est faite pour toi : elle t'aide à suivre ta forme, ta fatigue et ta récupération, jour après jour."),
     h("Pourquoi cette application ?"),
@@ -387,6 +375,19 @@ function ecranPourquoi(retour) {
     h("Un conseil"),
     p("Réponds toujours honnêtement, même quand ce n'est pas un bon jour. Une réponse sincère t'aide plus qu'une « bonne » réponse."),
     el("p", { class: "accroche", text: "Alexandre GERBER, concepteur de l'application de suivi" })
+  ];
+}
+
+/* ---------- Écran : pourquoi cette application ---------- */
+function ecranPourquoi(retour) {
+  racine.replaceChildren();
+  const p = (t) => el("p", { text: t });
+  const h = (t) => el("h2", { text: t });
+  const ul = (items) => el("ul", {}, items.map((t) => el("li", { text: t })));
+  racine.append(Object.assign(enTete("Pourquoi cette application ?", retour), { className: "barre-titre centre" }), el("section", { class: "carte pourquoi" }, [
+    el("div", { class: "guepard" }, [el("img", { src: "logo-connexion.png", class: "guepard-logo", alt: "Logo Athlete Monitoring System : guépard et ballon" })]),
+    el("h1", { text: "Bienvenue sur ton Athlete Monitoring System" }),
+    ...pourquoiBloc()
   ]), signature());
   window.scrollTo(0, 0);
 }
