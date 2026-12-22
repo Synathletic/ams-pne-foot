@@ -64,8 +64,8 @@ function groupeInvitation() {
 groupeInvitation();
 
 function signature() {
-  return el("div", { class: "signature" }, [el("div", { text: "Concepteur :" }), el("div", { text: "Alexandre GERBER" }),
-    el("div", { class: "made", text: "Made in Bénin : un outil de suivi de l'état physique des joueurs 🇧🇯⚽ Guépards et Amazones." })]);
+  return el("div", { class: "signature" }, [el("div", { text: "Concepteur :" }), el("div", { text: "Alexandre GERBER" })
+  ]);
 }
 async function emailDepuisIdentifiant(v) {
   v = String(v || "").trim();
@@ -198,6 +198,7 @@ function blocAvertissement() {
 /* ---------- Écran : connexion / inscription ---------- */
 function ecranAuth(modeInitial = "connexion") {
   let mode = modeInitial;
+  let vue = "connexion";
   racine.replaceChildren();
 
   const carte = el("section", { class: "carte" });
@@ -206,7 +207,11 @@ function ecranAuth(modeInitial = "connexion") {
 
   function dessiner() {
     mode = "connexion";
-    onglets.replaceChildren();
+    onglets.replaceChildren(
+      el("button", { type: "button", role: "tab", "aria-selected": vue === "connexion" ? "true" : "false", text: "Connexion", onclick: () => { vue = "connexion"; dessiner(); } }),
+      el("button", { type: "button", role: "tab", "aria-selected": vue === "pourquoi" ? "true" : "false", text: "Pourquoi cette application ?", onclick: () => { vue = "pourquoi"; dessiner(); } })
+    );
+    if (vue === "pourquoi") { formZone.replaceChildren(el("div", { class: "pourquoi" }, pourquoiBloc())); return; }
     const form = el("form", { novalidate: "" });
     if (mode === "inscription") {
       form.append(el("label", { for: "nom", text: "Nom et prénom" }),
@@ -251,14 +256,16 @@ function ecranAuth(modeInitial = "connexion") {
         bouton.disabled = false;
       }
     });
-    formZone.replaceChildren(form);
+    formZone.replaceChildren(
+      el("h1", { text: "Bienvenue" }),
+      el("p", { class: "petit", text: "Outils de suivi de forme et de charge d'entraînement des joueurs du Programme National Élite et de la Sélection nationale U23 de football." }),
+      form
+    );
   }
 
   carte.append(el("img", { src: "logo-connexion.png", alt: "Logo Athlete Monitoring System : guépard et ballon", class: "logo-connexion" }),
-    el("h1", { text: "Bienvenue" }),
-    el("p", { class: "petit", text: "Suivi de forme et de charge d'entraînement des joueurs du Programme National Élite et de la Sélection nationale U23 de football." }),
     onglets, formZone);
-  racine.append(carte, el("section", { class: "carte pourquoi" }, pourquoiBloc()), signature());
+  racine.append(carte, signature());
   dessiner();
 }
 
@@ -372,8 +379,7 @@ function pourquoiBloc() {
     h("Tes données"),
     p("Tes informations sont personnelles. Toi, tu vois les tiennes, et le staff autorisé du programme peut consulter celles de l'équipe. Elles servent uniquement à ton suivi sportif et médical."),
     h("Un conseil"),
-    p("Réponds toujours honnêtement, même quand ce n'est pas un bon jour. Une réponse sincère t'aide plus qu'une « bonne » réponse."),
-    el("p", { class: "accroche", text: "Alexandre GERBER, concepteur de l'application de suivi" })
+    p("Réponds toujours honnêtement, même quand ce n'est pas un bon jour. Une réponse sincère t'aide plus qu'une « bonne » réponse.")
   ];
 }
 
