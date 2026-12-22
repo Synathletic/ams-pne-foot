@@ -419,7 +419,7 @@ function ecranAccueil(profil) {
       tuile("Tests de forme", "HRV, CMJ, sprint 30 m", () => ecranTests(profil)),
       tuile("Mon suivi", "graphiques et alertes", () => ecranSuivi(profil, profil, demarrer)),
       estStaff ? tuile("Tableau de bord", "toute l'équipe", () => ecranTableauStaff(profil)) : null,
-      estStaff ? tuile("Groupes", "récupérer, compléter, normal", () => ecranGroupes(profil)) : null,
+      estStaff ? tuile("Groupes", "récupération, remise en jambes…", () => ecranGroupes(profil)) : null,
       estStaff ? tuile("Saisie équipe", "bien-être + séances du jour", () => ecranSaisieEquipe(profil)) : null,
       estStaff ? tuile("Ajouter un joueur", "profil sans compte", () => ecranAjoutAthlete(profil)) : null,
       estStaff ? tuile("Test pour un joueur", "je saisis à sa place", () => ecranChoixAthleteTest(profil)) : null

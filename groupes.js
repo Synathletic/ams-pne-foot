@@ -1,21 +1,20 @@
 /* Groupes de travail (staff) : fiche club + classement automatique.
    Chargé après app.js et equipe.js. Seuils proposés, à valider par le staff médical. */
-const SEUILS_GROUPES = { minutesA14j: 270, minutesB28j: 90, fraicheurJours: 10, douleurBienEtre: 2, joursDouleur: 3 };
+const SEUILS_GROUPES = { minutesA14j: 270, minutesB28j: 90, fraicheurJours: 15 };
 const DEF_GROUPES = [
   ["medical", "Avis médical", "niv-rouge", "Blessure ou douleur signalée : avis médical avant toute charge."],
   ["inconnu", "À renseigner", "niv-jaune", "Pas de fiche club, ou fiche trop ancienne."],
-  ["A", "A : récupérer", "niv-orange", "Très sollicité : peu de volume."],
-  ["B", "B : compléter", "niv-jaune", "Peu exposé : compléments progressifs."],
-  ["C", "C : programme normal", "", "Programme collectif."]
+  ["A", "Récupération", "niv-orange", "Très sollicité : peu de volume."],
+  ["B", "Remise en jambes", "niv-jaune", "A peu joué : compléments progressifs."],
+  ["C", "Programme normal", "", "Programme collectif."]
 ];
 
 function joursEntre(d1, d2) { return Math.round((Date.parse(d2) - Date.parse(d1)) / 86400000); }
 
-/* fiche = dernière fiche club du joueur (ou undefined) ; douleur = bien-être récent avec douleur marquée (ou undefined) */
-function classerJoueur(fiche, douleur, aujourdhui) {
+/* fiche = dernière fiche club du joueur (ou undefined)  */
+function classerJoueur(fiche, aujourdhui) {
   const S = SEUILS_GROUPES;
   if (fiche && fiche.blessure) return ["medical", "Blessure ou douleur signalée le " + dateFr(fiche.date)];
-  if (douleur) return ["medical", "Douleur déclarée dans le bien-être du " + dateFr(douleur.date)];
   if (!fiche) return ["inconnu", "Aucune fiche club"];
   if (joursEntre(fiche.date, aujourdhui) > S.fraicheurJours) return ["inconnu", "Fiche du " + dateFr(fiche.date) + " : à actualiser"];
   const m = fiche.minutes_14j + " min sur 14 j, " + fiche.minutes_28j + " min sur 28 j";
@@ -30,25 +29,22 @@ async function ecranGroupes(profilStaff) {
   racine.append(
     enTete("Groupes", demarrer),
     el("section", { class: "carte" }, [
-      el("p", { class: "petit", text: "Classement automatique à partir de la dernière fiche club et du bien-être des " + SEUILS_GROUPES.joursDouleur + " derniers jours. Seuils proposés, à valider par le staff médical. Touche un joueur pour saisir sa fiche club." })
+      el("p", { class: "petit", text: "Classement automatique à partir de la dernière fiche club (valable " + SEUILS_GROUPES.fraicheurJours + " jours). Seuils proposés, à valider par le staff médical. Touche un joueur pour saisir sa fiche club." })
     ]),
     zone, signature()
   );
   window.scrollTo(0, 0);
   try {
     const aujourdhui = dateLocale();
-    const depuis = new Date(); depuis.setDate(depuis.getDate() - (SEUILS_GROUPES.joursDouleur - 1));
-    const [rp, rf, rb] = await Promise.all([
+    const [rp, rf] = await Promise.all([
       sb.from("profiles").select("id, nom, club, poste, consentement_at").eq("role", "athlete").order("nom"),
-      sb.from("fiches_club").select("athlete_id, date, minutes_14j, minutes_28j, blessure, commentaire").order("date", { ascending: false }),
-      sb.from("bien_etre").select("athlete_id, date, douleurs").gte("date", dateLocale(depuis)).lte("douleurs", SEUILS_GROUPES.douleurBienEtre).order("date", { ascending: false })
+      sb.from("fiches_club").select("athlete_id, date, minutes_14j, minutes_28j, blessure, commentaire").order("date", { ascending: false })
     ]);
-    for (const r of [rp, rf, rb]) if (r.error) throw r.error;
+    for (const r of [rp, rf]) if (r.error) throw r.error;
     const groupes = Object.fromEntries(DEF_GROUPES.map(([k]) => [k, []]));
     for (const a of (rp.data || []).filter((x) => x.consentement_at)) {
       const fiche = (rf.data || []).find((f) => f.athlete_id === a.id);
-      const douleur = (rb.data || []).find((b) => b.athlete_id === a.id);
-      const [k, raison] = classerJoueur(fiche, douleur, aujourdhui);
+      const [k, raison] = classerJoueur(fiche, aujourdhui);
       groupes[k].push({ a, fiche, raison });
     }
     zone.replaceChildren(...DEF_GROUPES.map(([k, titre, niveau, consigne]) => el("section", { class: "carte" }, [
