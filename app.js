@@ -188,8 +188,8 @@ function blocAvertissement() {
   b.innerHTML = `
     <ul>
       <li><strong>À quoi ça sert :</strong> suivre ta charge, ta récupération et ta forme. Ce n'est <strong>pas un outil médical</strong> : aucun diagnostic, il ne remplace pas le médecin. En cas de douleur ou de malaise, arrête l'effort et consulte un professionnel de santé.</li>
-      <li><strong>Données collectées :</strong> sommeil, énergie, douleurs, stress, humeur, séances, tests physiques et, seulement si tu le souhaites, ton cycle menstruel.</li>
-      <li><strong>Qui les voit :</strong> toi et le staff technique et médical du programme. Ton cycle n'est visible du staff que si tu actives le partage (retirable à tout moment).</li>
+      <li><strong>Données collectées :</strong> sommeil, énergie, douleurs, stress, humeur, séances et tests physiques.</li>
+      <li><strong>Qui les voit :</strong> toi et le staff technique et médical du programme.</li>
       <li><strong>Protection :</strong> tes données ne sont ni vendues ni transmises à des tiers sans ton accord.</li>
     </ul>`;
   return b;
@@ -320,7 +320,7 @@ function ecranConsentement(profil) {
       el("label", { for: "poste", text: "Poste principal" }), selPoste
     ]),
     el("label", { for: "sexe", text: "Sexe (sert uniquement à afficher la question sur le cycle)" }), selSexe,
-    el("div", { class: "ligne-case" }, [caseOk, el("label", { for: "ok", text: "J'ai lu et j'accepte que mes données de suivi soient enregistrées et consultables par le staff du programme (cycle menstruel : seulement si je l'active)." })]),
+    el("div", { class: "ligne-case" }, [caseOk, el("label", { for: "ok", text: "J'ai lu et j'accepte que mes données de suivi soient enregistrées et consultables par le staff du programme." })]),
     bouton
   );
   form.addEventListener("submit", async (ev) => {
