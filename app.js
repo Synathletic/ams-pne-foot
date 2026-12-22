@@ -292,7 +292,7 @@ async function chargerProfil(userId) {
 
 /* ---------- Écran : avertissement + consentement + profil ---------- */
 /* ---------- Constantes football ---------- */
-const POSTES = [["GB", "Gardien de but"], ["DEF", "Défenseur"], ["MIL", "Milieu"], ["ATT", "Attaquant"]];
+const POSTES = [["Gardien", "Gardien"], ["DC", "DC"], ["Latéral", "Latéral"], ["Milieu axial", "Milieu axial"], ["Milieu excentré", "Milieu excentré"], ["Attaquant", "Attaquant"]];
 const GROUPES_FOOT = ["Programme National Élite", "Sélection nationale U23"];
 
 function ecranConsentement(profil) {
