@@ -8,10 +8,9 @@ function optionsListe(paires, vide) { return [vide ? el("option", { value: "", t
 function ecranAjoutAthlete(profilStaff) {
   racine.replaceChildren();
   const nom = el("input", { id: "aj-nom", type: "text", maxlength: "60", autocomplete: "off", placeholder: "Prénom Nom" });
-  const groupe = el("input", { id: "aj-groupe", type: "text", maxlength: "40", list: "aj-groupes", autocomplete: "off", value: GROUPES_FOOT[0] });
-  const groupes = el("datalist", { id: "aj-groupes" });
+  const club = el("input", { id: "aj-club", type: "text", maxlength: "80", autocomplete: "off", placeholder: "Nom du club" });
   const poste = el("select", { id: "aj-poste" }, optionsListe(POSTES, "Poste (facultatif)"));
-  const sexe = el("select", { id: "aj-sexe" }, optionsListe([["F", "Femme"], ["M", "Homme"]], "Non précisé"));
+  const sexe = el("select", { id: "aj-sexe" }, optionsListe([["M", "H (homme)"], ["F", "F (femme)"]], "Choisis H ou F"));
   const consent = el("input", { type: "checkbox", id: "aj-consent" });
   const bouton = el("button", { class: "btn", type: "button", text: "Créer le joueur" });
 
@@ -20,31 +19,27 @@ function ecranAjoutAthlete(profilStaff) {
     el("section", { class: "carte" }, [
       el("p", { class: "petit", text: "Crée le profil d'un joueur qui n'a pas de compte : tu saisis ensuite son bien-être et ses séances depuis « Saisie équipe ». S'il s'inscrit plus tard, contacte le concepteur (Alexandre GERBER) pour rattacher son historique." }),
       el("label", { for: "aj-nom", text: "Nom du joueur" }), nom,
-      el("label", { for: "aj-groupe", text: "Groupe" }), groupe, groupes,
+      el("label", { for: "aj-club", text: "Club" }), club,
       el("label", { for: "aj-poste", text: "Poste principal" }), poste,
-      el("label", { for: "aj-sexe", text: "Sexe (facultatif)" }), sexe,
+      el("label", { for: "aj-sexe", text: "Sexe (H ou F)" }), sexe,
       el("label", { class: "ligne-case", for: "aj-consent" }, [consent, el("span", { text: "J'ai recueilli le consentement de ce joueur (ou de son représentant légal s'il est mineur) pour le suivi de ses données de forme et d'entraînement." })]),
       bouton
     ]),
     signature()
   );
-  (async () => {   // suggestions de groupes existants
-    try {
-      const { data } = await sb.from("profiles").select("groupe").eq("role", "athlete");
-      groupes.replaceChildren(...[...new Set((data || []).map((x) => x.groupe).filter(Boolean))].map((g) => el("option", { value: g })));
-    } catch (_) { /* facultatif */ }
-  })();
-
   bouton.addEventListener("click", async () => {
     const n = nom.value.trim();
     if (n.length < 2) { afficherMessage("Entre le nom du joueur.", "erreur"); return; }
+    const c = club.value.trim();
+    if (c.length < 2) { afficherMessage("Entre le nom du club.", "erreur"); return; }
+    if (!sexe.value) { afficherMessage("Choisis H ou F.", "erreur"); return; }
     if (!consent.checked) { afficherMessage("Coche la case de consentement : sans accord du joueur, le profil ne peut pas être créé.", "erreur"); return; }
     bouton.disabled = true;
     try {
       const { data: memes } = await sb.from("profiles").select("id, nom").eq("role", "athlete");
       if ((memes || []).some((x) => (x.nom || "").trim().toLowerCase() === n.toLowerCase())) { afficherMessage("Un joueur porte déjà ce nom. Ajoute un nom de famille ou une initiale.", "erreur"); bouton.disabled = false; return; }
       const { error } = await sb.from("profiles").insert({
-        nom: n, groupe: groupe.value.trim() || null, sport_principal: "football", poste: poste.value || null, sexe: sexe.value || null,
+        nom: n, club: c, sport_principal: "football", poste: poste.value || null, sexe: sexe.value || null,
         gere_par_staff: true, consentement_at: new Date().toISOString(), consentement_version: "staff-a-confirmer"
       });
       if (error) throw error;
@@ -87,7 +82,7 @@ function ecranSaisieEquipe(profilStaff) {
     const rpe = el("select", { "aria-label": "RPE de " + a.nom }, optionsListe(Array.from({ length: 10 }, (_, i) => [String(i + 1), String(i + 1)]), "RPE"));
     const info = el("p", { class: "petit eq-info" });
     const noeud = el("div", { class: "ligne-athlete eq-carte" }, [
-      el("div", { class: "ligne-haut" }, [el("strong", { text: a.nom || "Sans nom" }), el("span", { class: "petit", text: [a.groupe, a.gere_par_staff ? "sans compte" : null].filter(Boolean).join(" · ") })]),
+      el("div", { class: "ligne-haut" }, [el("strong", { text: a.nom || "Sans nom" }), el("span", { class: "petit", text: [a.club || a.groupe, a.gere_par_staff ? "sans compte" : null].filter(Boolean).join(" · ") })]),
       el("div", { class: "eq-grille5" }, cles.map((c, i) => el("label", { class: "eq-mini" }, [abrev[i], be[c]]))),
       el("div", { class: "eq-seance" }, [type, duree, rpe]),
       info
@@ -99,7 +94,7 @@ function ecranSaisieEquipe(profilStaff) {
     const date = champDate.value;
     try {
       const [rp, rb, rs] = await Promise.all([
-        sb.from("profiles").select("id, nom, groupe, poste, sport_principal, consentement_at, gere_par_staff").eq("role", "athlete").order("nom"),
+        sb.from("profiles").select("id, nom, groupe, club, poste, sport_principal, consentement_at, gere_par_staff").eq("role", "athlete").order("nom"),
         sb.from("bien_etre").select("athlete_id, sommeil, energie, douleurs, stress, humeur").eq("date", date),
         sb.from("seances").select("athlete_id, categorie, duree_min, rpe").eq("date", date)
       ]);

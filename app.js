@@ -208,8 +208,8 @@ function ecranAuth(modeInitial = "connexion") {
   function dessiner() {
     mode = "connexion";
     onglets.replaceChildren(
-      el("button", { type: "button", role: "tab", "aria-selected": vue === "connexion" ? "true" : "false", text: "Connexion", onclick: () => { vue = "connexion"; dessiner(); } }),
-      el("button", { type: "button", role: "tab", "aria-selected": vue === "pourquoi" ? "true" : "false", text: "Pourquoi cette application ?", onclick: () => { vue = "pourquoi"; dessiner(); } })
+      el("button", { type: "button", role: "tab", "aria-selected": vue === "pourquoi" ? "true" : "false", text: "Pourquoi cette application ?", onclick: () => { vue = "pourquoi"; dessiner(); } }),
+      el("button", { type: "button", role: "tab", "aria-selected": vue === "connexion" ? "true" : "false", text: "Connexion", onclick: () => { vue = "connexion"; dessiner(); } })
     );
     if (vue === "pourquoi") { formZone.replaceChildren(el("div", { class: "pourquoi" }, pourquoiBloc())); return; }
     const form = el("form", { novalidate: "" });
@@ -386,13 +386,11 @@ function pourquoiBloc() {
 /* ---------- Écran : pourquoi cette application ---------- */
 function ecranPourquoi(retour) {
   racine.replaceChildren();
-  const p = (t) => el("p", { text: t });
-  const h = (t) => el("h2", { text: t });
   const ul = (items) => el("ul", {}, items.map((t) => el("li", { text: t })));
-  racine.append(Object.assign(enTete("Pourquoi cette application ?", retour), { className: "barre-titre centre" }), el("section", { class: "carte pourquoi" }, [
+  racine.append(Object.assign(enTete("Consigne d'utilisation", retour), { className: "barre-titre centre" }), el("section", { class: "carte pourquoi" }, [
     el("div", { class: "guepard" }, [el("img", { src: "logo-connexion.png", class: "guepard-logo", alt: "Logo Athlete Monitoring System : guépard et ballon" })]),
-    el("h1", { text: "Bienvenue sur ton Athlete Monitoring System" }),
-    ...pourquoiBloc()
+    el("h2", { text: "Comment ça marche ?" }),
+    ul(["Chaque matin, tu réponds en une minute à quelques questions : sommeil, fatigue, douleurs, humeur.", "Après chaque séance ou match, tu indiques l'intensité ressentie (RPE) et la durée.", "Quand le staff te le demande, tu saisis tes tests de forme (CMJ, sprint 30 m, HRV).", "Dans « Mon suivi », tu vois l'évolution de ta charge et de ta forme sur des graphiques, avec des alertes si quelque chose mérite ton attention."])
   ]), signature());
   window.scrollTo(0, 0);
 }
@@ -487,8 +485,8 @@ function ecranAccueil(profil) {
   );
 
   const cartePourquoi = el("section", { class: "carte" }, [
-    el("h2", { text: "Pourquoi cette application ?" }),
-    el("div", { class: "grille" }, [tuile("Pourquoi ?", "le sens de l'application", () => ecranPourquoi(() => ecranAccueil(profil)))])
+    el("h2", { text: "Consigne d'utilisation" }),
+    el("div", { class: "grille" }, [tuile("Consigne d'utilisation", "comment ça marche", () => ecranPourquoi(() => ecranAccueil(profil)))])
   ]);
   racine.append(carteBienvenue, cartePourquoi, zoneAttente(profil), zoneAlertes, tuiles, zoneHisto, reglages,
     el("div", { class: "avertissement", text: "Cet outil sert au suivi de l'entraînement. Il ne remplace pas un avis médical : en cas de douleur ou de symptôme inquiétant, consulte un professionnel de santé." }),
