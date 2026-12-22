@@ -188,7 +188,7 @@ function blocAvertissement() {
   b.innerHTML = `
     <ul>
       <li><strong>À quoi ça sert :</strong> suivre ta charge, ta récupération et ta forme. Ce n'est <strong>pas un outil médical</strong> : aucun diagnostic, il ne remplace pas le médecin. En cas de douleur ou de malaise, arrête l'effort et consulte un professionnel de santé.</li>
-      <li><strong>Données collectées :</strong> sommeil, énergie, douleurs, stress, humeur, séances et tests physiques.</li>
+      <li><strong>Données collectées :</strong> sommeil, énergie, douleurs, stress, humeur, séances et tests physiques, ainsi que les informations transmises par ton club (minutes jouées, blessure).</li>
       <li><strong>Qui les voit :</strong> toi et le staff technique et médical du programme.</li>
       <li><strong>Protection :</strong> tes données ne sont ni vendues ni transmises à des tiers sans ton accord.</li>
     </ul>`;
@@ -419,6 +419,7 @@ function ecranAccueil(profil) {
       tuile("Tests de forme", "HRV, CMJ, sprint 30 m", () => ecranTests(profil)),
       tuile("Mon suivi", "graphiques et alertes", () => ecranSuivi(profil, profil, demarrer)),
       estStaff ? tuile("Tableau de bord", "toute l'équipe", () => ecranTableauStaff(profil)) : null,
+      estStaff ? tuile("Groupes", "récupérer, compléter, normal", () => ecranGroupes(profil)) : null,
       estStaff ? tuile("Saisie équipe", "bien-être + séances du jour", () => ecranSaisieEquipe(profil)) : null,
       estStaff ? tuile("Ajouter un joueur", "profil sans compte", () => ecranAjoutAthlete(profil)) : null,
       estStaff ? tuile("Test pour un joueur", "je saisis à sa place", () => ecranChoixAthleteTest(profil)) : null
