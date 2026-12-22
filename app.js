@@ -190,7 +190,7 @@ function blocAvertissement() {
       <li><strong>À quoi ça sert :</strong> suivre ta charge, ta récupération et ta forme. Ce n'est <strong>pas un outil médical</strong> : aucun diagnostic, il ne remplace pas le médecin. En cas de douleur ou de malaise, arrête l'effort et consulte un professionnel de santé.</li>
       <li><strong>Données collectées :</strong> sommeil, énergie, douleurs, stress, humeur, séances et tests physiques.</li>
       <li><strong>Qui les voit :</strong> toi et le staff technique et médical du programme.</li>
-      <li><strong>Protection :</strong> tes données ne sont ni vendues ni transmises à des tiers sans ton accord. Elles sont hébergées chez Supabase, dont les serveurs peuvent être hors du Bénin.</li>
+      <li><strong>Protection :</strong> tes données ne sont ni vendues ni transmises à des tiers sans ton accord.</li>
       <li><strong>Tes droits :</strong> participer est libre et sans sanction. Tu peux retirer ton accord et demander l'accès, la correction ou la suppression de tes données auprès du staff ou d'Alexandre GERBER. Si tu es mineur, l'accord écrit d'un parent ou tuteur est nécessaire.</li>
     </ul>`;
   return b;
